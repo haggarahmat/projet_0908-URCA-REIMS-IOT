@@ -1,0 +1,631 @@
+[
+    {
+        "id": "d6f9fdb6096edefd",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "0540bd40904f7a62",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "mosquitto",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "b795cff110358a57",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "c827470ecbae9ea9",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "c8aed6e391406ad9",
+        "type": "ui-page",
+        "name": "Réseaux IoT",
+        "ui": "b795cff110358a57",
+        "path": "/page1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "c827470ecbae9ea9",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "untabbedGroups": "tabs",
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "e7d09d6935409b41",
+        "type": "ui-group",
+        "name": "Temps réel",
+        "page": "c8aed6e391406ad9",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "68b9ee0ba2a38c3b",
+        "type": "ui-group",
+        "name": "Historique",
+        "page": "c8aed6e391406ad9",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "271bf78baeec1235",
+        "type": "comment",
+        "z": "d6f9fdb6096edefd",
+        "name": "WARNING: please check you have started this container with a volume that is mounted to /data\\n otherwise any flow changes are lost when you redeploy or upgrade the container\\n (e.g. upgrade to a more recent node-red docker image).\\n  If you are using named volumes you can ignore this warning.\\n Double click or see info side panel to learn how to start Node-RED in Docker to save your work",
+        "info": "\nTo start docker with a bind mount volume (-v option), for example:\n\n```\ndocker run -it -p 1880:1880 -v /home/user/node_red_data:/data --name mynodered nodered/node-red\n```\n\nwhere `/home/user/node_red_data` is a directory on your host machine where you want to store your flows.\n\nIf you do not do this then you can experiment and redploy flows, but if you restart or upgrade the container the flows will be disconnected and lost. \n\nThey will still exist in a hidden data volume, which can be recovered using standard docker techniques, but that is much more complex than just starting with a named volume as described above.",
+        "x": 350,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "b3e08878325d7b84",
+        "type": "mqtt in",
+        "z": "d6f9fdb6096edefd",
+        "name": "",
+        "topic": "iot/all/metrics",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0540bd40904f7a62",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 670,
+        "y": 400,
+        "wires": [
+            [
+                "559cd33d3500aaaa"
+            ]
+        ]
+    },
+    {
+        "id": "559cd33d3500aaaa",
+        "type": "function",
+        "z": "d6f9fdb6096edefd",
+        "name": "function 1",
+        "func": "let store = context.get(\"devices_store\") || {\n    openthread: {},\n    lorawan: {}\n};\n\nfunction findDeviceKey(protoStore, apiNode) {\n    const apiLower = apiNode.toLowerCase();\n    const apiNumMatch = apiLower.match(/(\\d+)$/);\n    const apiNum = apiNumMatch ? parseInt(apiNumMatch[1], 10) : null;\n\n    for (const devName of Object.keys(protoStore)) {\n        const devLower = devName.toLowerCase();\n        const devNumMatch = devLower.match(/(\\d+)$/);\n        const devNum = devNumMatch ? parseInt(devNumMatch[1], 10) : null;\n\n        if (devLower === apiLower || (apiNum !== null && devNum === apiNum)) {\n            return devName;\n        }\n    }\n    return null;\n}\n\n// Génère le bouton HTML dynamique selon le statut du nœud\nfunction renderActionBtn(status) {\n    return (status === \"Stoppé\") ? \"Redémarrer\" : \"Stopper\";\n}\n\n// =========================================================================\n// CAS 1A : Réponse de \"requête http\" -> /nodes/{node}/age\n// =========================================================================\nif (msg.payload && typeof msg.payload.age_seconds === \"number\" && msg.payload.node) {\n    const apiNode = msg.payload.node.trim();\n    const ageSec = Math.max(0, Math.round(msg.payload.age_seconds));\n    const ageFormatted = ageSec < 60\n        ? `${ageSec} s`\n        : `${Math.floor(ageSec / 60)}m ${ageSec % 60}s`;\n\n    const targetProto = apiNode.toLowerCase().startsWith(\"lora\") ? \"lorawan\" : \"openthread\";\n    const protoStore = store[targetProto];\n    const devName = findDeviceKey(protoStore, apiNode);\n\n    if (devName) {\n        protoStore[devName].age = ageFormatted;\n        context.set(\"devices_store\", store);\n\n        const rows = Object.values(protoStore);\n        return targetProto === \"openthread\"\n            ? [{ payload: rows }, null]\n            : [null, { payload: rows }];\n    }\n    return [null, null];\n}\n\n// =========================================================================\n// CAS 1B : Réponse de \"requête http\" -> /nodes/{node}/status\n// =========================================================================\nif (msg.payload && typeof msg.payload.state === \"string\" && msg.payload.node) {\n    const apiNode = msg.payload.node.trim();\n    const rawState = msg.payload.state.toLowerCase();\n\n    const statusLabel = (rawState === \"active\" || rawState === \"running\")\n        ? \"Actif\"\n        : (rawState === \"disabled\" || rawState === \"exited\" || rawState === \"stopped\")\n            ? \"Stoppé\"\n            : msg.payload.state;\n\n    const targetProto = (msg.payload.protocol || (apiNode.toLowerCase().startsWith(\"lora\") ? \"lorawan\" : \"openthread\")).toLowerCase();\n    const protoStore = store[targetProto];\n\n    if (protoStore) {\n        const devName = findDeviceKey(protoStore, apiNode);\n        if (devName) {\n            protoStore[devName].status = statusLabel;\n            protoStore[devName].action = renderActionBtn(statusLabel);\n            context.set(\"devices_store\", store);\n\n            const rows = Object.values(protoStore);\n            return targetProto === \"openthread\"\n                ? [{ payload: rows }, null]\n                : [null, { payload: rows }];\n        }\n    }\n    return [null, null];\n}\n\n// =========================================================================\n// CAS 2 : Message capteur entrant depuis \"iot/all/metrics\"\n// =========================================================================\nconst data = msg.payload;\nif (!data || data.valid !== 1 || !data.source || !data.metrics) {\n    return [null, null];\n}\n\nconst protocol = (data.source.protocol || \"\").toLowerCase();\nconst deviceName = data.source.device_name || data.source.device_id || \"Inconnu\";\n\nif (protocol === \"openthread\" || protocol === \"lorawan\") {\n    store[protocol][deviceName] = {\n        device_name: deviceName,\n        status: \"Actif\",\n        temperature: data.metrics.temperature_c !== null ? `${data.metrics.temperature_c} °C` : \"-\",\n        humidity: data.metrics.humidity_pct !== null ? `${data.metrics.humidity_pct} %` : \"-\",\n        pressure: data.metrics.pressure_hpa !== null ? `${data.metrics.pressure_hpa} hPa` : \"-\",\n        age: \"0 s\",\n        action: renderActionBtn(\"Actif\")\n    };\n    context.set(\"devices_store\", store);\n}\n\nconst otRows = Object.values(store.openthread);\nconst loraRows = Object.values(store.lorawan);\n\nif (protocol === \"openthread\") {\n    return [{ payload: otRows }, null];\n} else if (protocol === \"lorawan\") {\n    return [null, { payload: loraRows }];\n}\n\nreturn [null, null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 400,
+        "wires": [
+            [
+                "83b7f0ebf93aadbf"
+            ],
+            [
+                "6a8bb222a0a44a0b"
+            ]
+        ]
+    },
+    {
+        "id": "83b7f0ebf93aadbf",
+        "type": "ui-table",
+        "z": "d6f9fdb6096edefd",
+        "group": "e7d09d6935409b41",
+        "name": "",
+        "label": "OpenThread",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "maxrows": 0,
+        "passthru": false,
+        "autocols": false,
+        "showSearch": false,
+        "deselect": true,
+        "selectionType": "click",
+        "columns": [
+            {
+                "title": "Nom",
+                "key": "device_name",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Température",
+                "key": "temperature",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Humidité",
+                "key": "humidity",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Pression",
+                "key": "pressure",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Age",
+                "key": "age",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Statut",
+                "key": "status",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Action",
+                "key": "action",
+                "keyType": "key",
+                "type": "button",
+                "width": "",
+                "align": "center"
+            }
+        ],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 1230,
+        "y": 380,
+        "wires": [
+            [
+                "8eefe38578dd90ef"
+            ]
+        ]
+    },
+    {
+        "id": "6a8bb222a0a44a0b",
+        "type": "ui-table",
+        "z": "d6f9fdb6096edefd",
+        "group": "e7d09d6935409b41",
+        "name": "",
+        "label": "LoRaWAN",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "maxrows": 0,
+        "passthru": false,
+        "autocols": false,
+        "showSearch": false,
+        "deselect": true,
+        "selectionType": "click",
+        "columns": [
+            {
+                "title": "Nom",
+                "key": "device_name",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Température",
+                "key": "temperature",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Humidité",
+                "key": "humidity",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Pression",
+                "key": "pressure",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Age",
+                "key": "age",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Statut",
+                "key": "status",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Action",
+                "key": "action",
+                "keyType": "key",
+                "type": "button",
+                "width": "",
+                "align": "center"
+            }
+        ],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 1230,
+        "y": 580,
+        "wires": [
+            [
+                "8eefe38578dd90ef"
+            ]
+        ]
+    },
+    {
+        "id": "d2edc520708e3be4",
+        "type": "function",
+        "z": "d6f9fdb6096edefd",
+        "name": "function 2",
+        "func": "const searchTerm = msg.searchTerm || \"\";\nif (!searchTerm) {\n    return { payload: [] };\n}\n\nconst rawLines = (msg.payload || \"\").split(\"\\n\");\nconst historyRows = [];\n\nfor (const line of rawLines) {\n    if (!line.trim()) continue;\n    try {\n        const entry = JSON.parse(line);\n        if (entry.valid !== 1 || !entry.source || !entry.metrics) continue;\n\n        const devName = (entry.source.device_name || \"\").toLowerCase();\n        const devId = (entry.source.device_id || \"\").toLowerCase();\n\n        // Correspondance partielle ou exacte (ex: \"noeud-01\" ou \"ot-ed\")\n        if (devName.includes(searchTerm) || devId.includes(searchTerm)) {\n            historyRows.push({\n                \"Horodatage\": entry.timestamp,\n                \"Protocole\": (entry.source.protocol || \"\").toUpperCase(),\n                \"Device Name\": entry.source.device_name,\n                \"Température\": entry.metrics.temperature_c !== null ? `${entry.metrics.temperature_c} °C` : \"-\",\n                \"Humidité\": entry.metrics.humidity_pct !== null ? `${entry.metrics.humidity_pct} %` : \"-\",\n                \"Pression\": entry.metrics.pressure_hpa !== null ? `${entry.metrics.pressure_hpa} hPa` : \"-\"\n            });\n        }\n    } catch (e) {\n        // Ignore une ligne incomplète en cours d'écriture\n    }\n}\n\n// Inverse l'ordre pour afficher les mesures les plus récentes tout en haut\nhistoryRows.reverse();\n\nreturn { payload: historyRows };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 880,
+        "y": 320,
+        "wires": [
+            [
+                "99027e318dedd981"
+            ]
+        ]
+    },
+    {
+        "id": "99027e318dedd981",
+        "type": "ui-table",
+        "z": "d6f9fdb6096edefd",
+        "group": "68b9ee0ba2a38c3b",
+        "name": "",
+        "label": "Historique du capteur",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "maxrows": "10",
+        "passthru": false,
+        "autocols": true,
+        "showSearch": false,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 1080,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d9ed4126108b93d9",
+        "type": "file in",
+        "z": "d6f9fdb6096edefd",
+        "name": "file_content",
+        "filename": "/data/logs/data.jsonl",
+        "filenameType": "str",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 710,
+        "y": 320,
+        "wires": [
+            [
+                "d2edc520708e3be4"
+            ]
+        ]
+    },
+    {
+        "id": "41c8a780fcdab2af",
+        "type": "function",
+        "z": "d6f9fdb6096edefd",
+        "name": "function 3",
+        "func": "msg.searchTerm = (msg.payload || \"\").trim().toLowerCase();\nreturn msg",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 540,
+        "y": 320,
+        "wires": [
+            [
+                "d9ed4126108b93d9"
+            ]
+        ]
+    },
+    {
+        "id": "9e81b98644207d2a",
+        "type": "ui-text-input",
+        "z": "d6f9fdb6096edefd",
+        "group": "68b9ee0ba2a38c3b",
+        "name": "",
+        "label": "Rechercher un capteur",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "topic": "search",
+        "topicType": "msg",
+        "mode": "text",
+        "tooltip": "",
+        "delay": 300,
+        "passthru": true,
+        "sendOnDelay": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "sendOnClear": false,
+        "icon": "",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "x": 340,
+        "y": 320,
+        "wires": [
+            [
+                "41c8a780fcdab2af"
+            ]
+        ]
+    },
+    {
+        "id": "1080b776fc0af168",
+        "type": "inject",
+        "z": "d6f9fdb6096edefd",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "5",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 330,
+        "y": 500,
+        "wires": [
+            [
+                "d373676e987dfa97"
+            ]
+        ]
+    },
+    {
+        "id": "d373676e987dfa97",
+        "type": "function",
+        "z": "d6f9fdb6096edefd",
+        "name": "function 4",
+        "func": "const nodeList = [\"lora-01\", \"lora-02\", \"lora-03\", \"ot-ed1\", \"ot-ed2\", \"ot-leader\", \"ot-router\"];\n\nconst messages = [];\nfor (const nodeName of nodeList) {\n    const encoded = encodeURIComponent(nodeName);\n    messages.push({\n        nodeName: nodeName,\n        url: `http://control-api:8000/nodes/${encoded}/age`,\n        method: \"GET\"\n    });\n    messages.push({\n        nodeName: nodeName,\n        url: `http://control-api:8000/nodes/${encoded}/status`,\n        method: \"GET\"\n    });\n}\nreturn [messages];",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 500,
+        "wires": [
+            [
+                "59922ad468a37dca"
+            ]
+        ]
+    },
+    {
+        "id": "59922ad468a37dca",
+        "type": "http request",
+        "z": "d6f9fdb6096edefd",
+        "name": "",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 690,
+        "y": 500,
+        "wires": [
+            [
+                "136de7964ae6a85d",
+                "559cd33d3500aaaa"
+            ]
+        ]
+    },
+    {
+        "id": "136de7964ae6a85d",
+        "type": "debug",
+        "z": "d6f9fdb6096edefd",
+        "name": "debug 1",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 900,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "8eefe38578dd90ef",
+        "type": "function",
+        "z": "d6f9fdb6096edefd",
+        "name": "function 5",
+        "func": "const row = msg.payload?.row || msg.payload;\nif (!row || !row.device_name) {\n    return null;\n}\n\nconst nodeName = row.device_name.trim();\nconst isStopped = (row.status === \"Stoppé\") || (row.action === \"Redémarrer\");\nconst endpoint = isStopped ? \"restart\" : \"stop\";\n\nmsg.method = \"POST\";\nmsg.url = `http://control-api:8000/nodes/${encodeURIComponent(nodeName)}/${endpoint}`;\nmsg.payload = {};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1480,
+        "y": 480,
+        "wires": [
+            [
+                "eaf998f2431b6604",
+                "59922ad468a37dca"
+            ]
+        ]
+    },
+    {
+        "id": "eaf998f2431b6604",
+        "type": "debug",
+        "z": "d6f9fdb6096edefd",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1660,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "49b739382a1b0009",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.38.0"
+        }
+    }
+]

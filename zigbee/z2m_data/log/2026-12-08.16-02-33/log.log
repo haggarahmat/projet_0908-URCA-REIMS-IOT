@@ -1,0 +1,23 @@
+[2026-12-08 16:02:33] info: 	z2m: Logging to console, file (filename: log.log)
+[2026-12-08 16:02:34] info: 	z2m: Starting Zigbee2MQTT version 2.14.4 (commit #11eb3b11ecf942e1668ffefa250dc039734e30c6
+)
+[2026-12-08 16:02:34] info: 	z2m: Starting zigbee-herdsman (11.3.0)
+[2026-12-08 16:02:34] info: 	zh:adapter:transport: Socket opened
+[2026-12-08 16:02:34] error: 	zh:zstack:znp: Error while parsing to ZpiObject 'RangeError [ERR_BUFFER_OUT_OF_BOUNDS]: Attempt to access memory outside buffer bounds'
+[2026-12-08 16:02:40] error: 	zh:zstack:znp: Error while parsing to ZpiObject 'RangeError [ERR_BUFFER_OUT_OF_BOUNDS]: Attempt to access memory outside buffer bounds'
+[2026-12-08 16:02:46] error: 	zh:zstack:znp: Error while parsing to ZpiObject 'RangeError [ERR_BUFFER_OUT_OF_BOUNDS]: Attempt to access memory outside buffer bounds'
+[2026-12-08 16:02:52] error: 	z2m: Error while starting zigbee-herdsman
+[2026-12-08 16:02:52] error: 	z2m: Failed to start zigbee-herdsman
+[2026-12-08 16:02:52] error: 	z2m: Check https://www.zigbee2mqtt.io/guide/installation/20_zigbee2mqtt-fails-to-start_crashes-runtime.html for possible solutions
+[2026-12-08 16:02:52] error: 	z2m: Exiting...
+[2026-12-08 16:02:53] error: 	z2m: Error: SRSP - SYS - osalNvLength after 6000ms
+    at Object.start (/app/node_modules/.pnpm/zigbee-herdsman@11.3.0_supports-color@7.2.0/node_modules/zigbee-herdsman/src/utils/waitress.ts:68:23)
+    at <anonymous> (/app/node_modules/.pnpm/zigbee-herdsman@11.3.0_supports-color@7.2.0/node_modules/zigbee-herdsman/src/adapter/z-stack/znp/znp.ts:186:45)
+    at AsyncMutex.run (/app/node_modules/.pnpm/zigbee-herdsman@11.3.0_supports-color@7.2.0/node_modules/zigbee-herdsman/src/utils/async-mutex.ts:17:26)
+    at Znp.request (/app/node_modules/.pnpm/zigbee-herdsman@11.3.0_supports-color@7.2.0/node_modules/zigbee-herdsman/src/adapter/z-stack/znp/znp.ts:179:27)
+    at Znp.requestWithReply (/app/node_modules/.pnpm/zigbee-herdsman@11.3.0_supports-color@7.2.0/node_modules/zigbee-herdsman/src/adapter/z-stack/znp/znp.ts:158:34)
+    at <anonymous> (/app/node_modules/.pnpm/zigbee-herdsman@11.3.0_supports-color@7.2.0/node_modules/zigbee-herdsman/src/adapter/z-stack/adapter/adapter-nv-memory.ts:61:64)
+    at AdapterNvMemory.retry (/app/node_modules/.pnpm/zigbee-herdsman@11.3.0_supports-color@7.2.0/node_modules/zigbee-herdsman/src/adapter/z-stack/adapter/adapter-nv-memory.ts:430:38)
+    at async AdapterNvMemory.readItem (/app/node_modules/.pnpm/zigbee-herdsman@11.3.0_supports-color@7.2.0/node_modules/zigbee-herdsman/src/adapter/z-stack/adapter/adapter-nv-memory.ts:61:32)
+    at async AdapterNvMemory.init (/app/node_modules/.pnpm/zigbee-herdsman@11.3.0_supports-color@7.2.0/node_modules/zigbee-herdsman/src/adapter/z-stack/adapter/adapter-nv-memory.ts:28:27)
+    at async ZnpAdapterManager.start (/app/node_modules/.pnpm/zigbee-herdsman@11.3.0_supports-color@7.2.0/node_modules/zigbee-herdsman/src/adapter/z-stack/adapter/manager.ts:58:9)

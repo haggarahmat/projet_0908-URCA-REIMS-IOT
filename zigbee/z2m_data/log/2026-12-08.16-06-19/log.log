@@ -1,0 +1,6 @@
+[2026-12-08 16:06:20] info: 	z2m: Logging to console, file (filename: log.log)
+[2026-12-08 16:06:20] info: 	z2m: Starting Zigbee2MQTT version 2.14.4 (commit #11eb3b11ecf942e1668ffefa250dc039734e30c6
+)
+[2026-12-08 16:06:20] info: 	z2m: Starting zigbee-herdsman (11.3.0)
+[2026-12-08 16:06:20] info: 	zh:adapter:transport: Socket opened
+[2026-12-08 16:06:20] error: 	zh:zstack:znp: Error while parsing to ZpiObject 'RangeError [ERR_BUFFER_OUT_OF_BOUNDS]: Attempt to access memory outside buffer bounds'

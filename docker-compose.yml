@@ -1,0 +1,320 @@
+#Docker compose qui lance LoRaWAN, OpenThread, Zigbee et l'interface web NodeRED
+services:
+#Mosquitto
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    hostname: mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    networks:
+      default:
+        ipv4_address: 10.99.0.100
+    volumes:
+      - ./mosquitto/config/:/mosquitto/config/
+
+
+#Chirpstack v4 pour LoRaWAN (source: https://github.com/chirpstack/chirpstack-docker)
+  chirpstack:
+    image: chirpstack/chirpstack:4
+    command: -c /etc/chirpstack
+    restart: unless-stopped
+    volumes:
+      - ./lorawan/configuration/chirpstack:/etc/chirpstack
+    depends_on:
+      - postgres
+      - mosquitto
+      - redis
+    environment:
+      - MQTT_BROKER_HOST=mosquitto
+      - REDIS_HOST=redis
+      - POSTGRESQL_HOST=postgres
+    ports:
+      - "8080:8080"
+
+  chirpstack-gateway-bridge:
+    image: chirpstack/chirpstack-gateway-bridge:4
+    restart: unless-stopped
+    ports:
+      - "1700:1700/udp"
+    volumes:
+      - ./lorawan/configuration/chirpstack-gateway-bridge:/etc/chirpstack-gateway-bridge
+    environment:
+      - INTEGRATION__MQTT__EVENT_TOPIC_TEMPLATE=eu868/gateway/{{ .GatewayID }}/event/{{ .EventType }}
+      - INTEGRATION__MQTT__STATE_TOPIC_TEMPLATE=eu868/gateway/{{ .GatewayID }}/state/{{ .StateType }}
+      - INTEGRATION__MQTT__COMMAND_TOPIC_TEMPLATE=eu868/gateway/{{ .GatewayID }}/command/#
+    depends_on:
+      - mosquitto
+  
+  chirpstack-gateway-bridge-basicstation:
+    image: chirpstack/chirpstack-gateway-bridge:4
+    restart: unless-stopped
+    command: -c /etc/chirpstack-gateway-bridge/chirpstack-gateway-bridge-basicstation-eu868.toml
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./lorawan/configuration/chirpstack-gateway-bridge:/etc/chirpstack-gateway-bridge
+    depends_on:
+      - mosquitto
+
+  chirpstack-rest-api:
+    image: chirpstack/chirpstack-rest-api:4
+    restart: unless-stopped
+    command: --server chirpstack:8080 --bind 0.0.0.0:8090 --insecure
+    ports:
+      - "8090:8090"
+    depends_on:
+      - chirpstack
+    
+  postgres:
+    image: postgres:14-alpine
+    restart: unless-stopped
+    volumes:
+      - ./lorawan/configuration/postgresql/initdb:/docker-entrypoint-initdb.d
+      - postgresqldata:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=chirpstack
+      - POSTGRES_PASSWORD=chirpstack
+      - POSTGRES_DB=chirpstack
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save 300 1 --save 60 100 --appendonly no
+    volumes:
+      - redisdata:/data
+
+#LoRaWAN
+  lorawan-simulator:
+    build: ./lorawan
+    restart: unless-stopped
+    depends_on:
+      - chirpstack
+      - chirpstack-gateway-bridge
+      - mosquitto
+    environment:
+      - CHIRPSTACK_HOST=chirpstack:8080
+      - GATEWAY_BRIDGE_HOST=chirpstack-gateway-bridge
+
+#OpenThread
+  leader:
+    build:
+      context: .
+      dockerfile: ./openthread/Dockerfile
+    image: openthread-coap:local
+    pull_policy: never
+    container_name: ot-leader
+    hostname: ot-leader
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=0
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./openthread/entrypoint.sh:/entrypoint.sh:ro
+      - shared-eids:/shared
+      - leader-ot:/tmp/ot
+    environment:
+      - NODE_NAME=ot-leader
+      - EID_KEY=leader
+      - NODE_BIN=/usr/local/bin/ot-cli-ftd
+      - NODE_ID=1
+      - NODE_ROLE=leader
+      - BASE_TEMP=20
+      - BASE_HUM=45
+      - BASE_PRES=1015
+    entrypoint: ["/entrypoint.sh"]
+
+  router:
+    build:
+      context: .
+      dockerfile: ./openthread/Dockerfile
+    image: openthread-coap:local
+    pull_policy: never
+    container_name: ot-router
+    network_mode: "service:leader"
+    depends_on:
+      - leader
+    volumes:
+      - ./openthread/entrypoint.sh:/entrypoint.sh:ro
+      - shared-eids:/shared
+    environment:
+      - NODE_NAME=ot-router
+      - EID_KEY=router
+      - NODE_BIN=/usr/local/bin/ot-cli-ftd
+      - NODE_ID=2
+      - NODE_ROLE=router
+      - BASE_TEMP=21
+      - BASE_HUM=48
+      - BASE_PRES=1014
+    entrypoint: ["/entrypoint.sh"]
+
+  end-device-1:
+    build:
+      context: .
+      dockerfile: ./openthread/Dockerfile
+    image: openthread-coap:local
+    pull_policy: never
+    container_name: ot-ed1
+    network_mode: "service:leader"
+    depends_on:
+      - leader
+    volumes:
+      - ./openthread/entrypoint.sh:/entrypoint.sh:ro
+      - shared-eids:/shared
+    environment:
+      - NODE_NAME=ot-ed1
+      - EID_KEY=ed1
+      - NODE_BIN=/usr/local/bin/ot-cli-mtd
+      - NODE_ID=3
+      - NODE_ROLE=child
+      - BASE_TEMP=23
+      - BASE_HUM=52
+      - BASE_PRES=1012
+    entrypoint: ["/entrypoint.sh"]
+
+  end-device-2:
+    build:
+      context: .
+      dockerfile: ./openthread/Dockerfile
+    image: openthread-coap:local
+    pull_policy: never
+    container_name: ot-ed2
+    network_mode: "service:leader"
+    depends_on:
+      - leader
+    volumes:
+      - ./openthread/entrypoint.sh:/entrypoint.sh:ro
+      - shared-eids:/shared
+    environment:
+      - NODE_NAME=ot-ed2
+      - EID_KEY=ed2
+      - NODE_BIN=/usr/local/bin/ot-cli-mtd
+      - NODE_ID=4
+      - NODE_ROLE=child
+      - BASE_TEMP=19
+      - BASE_HUM=58
+      - BASE_PRES=1011
+    entrypoint: ["/entrypoint.sh"]
+
+  coap-mqtt-bridge:
+    build:
+      context: .
+      dockerfile: ./openthread/Dockerfile
+    image: openthread-coap:local
+    pull_policy: never
+    container_name: coap-mqtt-bridge
+    network_mode: "service:leader"
+    depends_on:
+      - leader
+      - mosquitto
+    volumes:
+      - ./openthread/bridge_coap_mqtt.sh:/bridge_coap_mqtt.sh:ro
+      - shared-eids:/shared:ro
+      - leader-ot:/tmp/ot
+    entrypoint: ["/bridge_coap_mqtt.sh"]
+
+  mqtt-logger:
+    image: eclipse-mosquitto:2
+    container_name: mqtt-logger
+    depends_on:
+      - mosquitto
+    volumes:
+      - ./logs:/logs
+    command: sh -c "sleep 20 && exec mosquitto_sub -h mosquitto -t 'thread/sensors/#' -v > /logs/mqtt_openthread.log"
+
+#Zigbee
+  zigbee-coord:
+    build: ./zigbee
+    container_name: zigbee-coord
+    restart: unless-stopped
+    ports:
+      - "8888:8888"
+
+  zigbee2mqtt:
+    image: koenkk/zigbee2mqtt:latest
+    container_name: zigbee2mqtt
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+      - zigbee-coord
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./zigbee/z2m_data:/app/data
+    environment:
+      - TZ=Europe/Paris
+
+
+#Traitement des données
+  data-treatment:
+      build: ./data_treatment
+      container_name: data_treatment
+      restart: unless-stopped
+      depends_on:
+        - mosquitto
+      environment:
+        - MQTT_HOST=mosquitto
+        - MQTT_PORT=1883
+      volumes:
+        - ./logs:/app/logs
+
+#NodeRED
+  nodered:
+    build: ./nodered
+    restart: unless-stopped
+    ports:
+      - "1880:1880"
+    depends_on:
+      - mosquitto
+    volumes:
+      - ./nodered/flows.json:/data/flows.json
+      - ./logs:/data/logs
+      - ./nodered/settings.js:/data/settings.js:ro
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        RAW_PASS=$$(node -e "console.log(require('crypto').randomBytes(12).toString('base64url'))")
+        echo "======================================================"
+        echo " [Node-RED] Identifiant : admin"
+        echo " [Node-RED] Mot de passe généré : $$RAW_PASS"
+        echo "======================================================"
+        export NODERED_ADMIN_HASH=$$(node -e "console.log(require('bcryptjs').hashSync(process.argv[1], 8));" "$$RAW_PASS")
+        exec ./entrypoint.sh
+
+#API
+  control-api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: control-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - CHIRPSTACK_HOST=chirpstack:8080
+      - CHIRPSTACK_CONTAINER=projet_908-chirpstack-1 
+      - CHIRPSTACK_CONFIG_DIR=/etc/chirpstack
+      - CHIRPSTACK_APP_ID=3cde2034-4161-43c1-90be-1e97dd323ecd
+      - LOG_FILE_PATH=/data/logs/data.jsonl
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./logs:/data/logs:ro
+    depends_on:
+      - chirpstack
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.99.0.0/24
+
+volumes:
+  postgresqldata:
+  redisdata:
+  shared-eids:
+  leader-ot:
+  shared-secrets:
+
